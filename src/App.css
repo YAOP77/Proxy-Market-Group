@@ -1,7 +1,10 @@
+/* Styles mobile corrigés - plus de scroll horizontal */
 @media screen and (max-width: 400px) {
   #features {
     padding: 20px;
-    width: 111%;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   #about,
   #services,
@@ -9,10 +12,14 @@
   #team,
   #contact,
   #footer {
-    width: 111%;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   #portfolio {
-    width: 110%;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 }
