@@ -9,42 +9,127 @@ export const Navigation: React.FC<NavigationProps> = () => {
   const location = useLocation();
   const isHomePage = location.pathname === "/";
   const [activeSection, setActiveSection] = useState<string>("header");
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+
+  // Gérer l'ouverture/fermeture du menu mobile
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen);
+  };
+
+  // Fermer le menu quand on clique sur un lien
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+  };
+
+  // Fermer le menu quand on change de page
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [location.pathname]);
+
+  // Fermer le menu quand on clique en dehors sur mobile
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      const menu = document.getElementById("menu");
+      const toggleButton = menu?.querySelector(".navbar-toggle");
+      const collapseMenu = document.getElementById("bs-example-navbar-collapse-1");
+      
+      if (
+        isMenuOpen &&
+        menu &&
+        collapseMenu &&
+        toggleButton &&
+        !menu.contains(target) &&
+        !toggleButton.contains(target)
+      ) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    if (isMenuOpen) {
+      document.addEventListener("click", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, [isMenuOpen]);
 
   useEffect(() => {
     if (!isHomePage) return;
 
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY;
-      const headerHeight = document.getElementById("header")?.offsetHeight || 0;
-      
-      // Si on est en haut de la page ou dans la section header
-      if (scrollPosition < headerHeight * 0.5) {
-        setActiveSection("header");
+    // Liste des sections à observer
+    const sections = [
+      { id: "header", name: "header" },
+      { id: "features", name: "features" },
+      { id: "about", name: "about" },
+      { id: "services", name: "services" },
+      { id: "portfolio", name: "portfolio" },
+      { id: "contact", name: "contact" }
+    ];
+
+    const triggerOffset = 150; // Offset depuis le haut de la fenêtre
+    let lastActiveSection = "header";
+
+    // Fonction pour déterminer la section active
+    const updateActiveSection = () => {
+      const scrollPosition = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+
+      // Si on est en haut de la page
+      if (scrollPosition < 50) {
+        if (lastActiveSection !== "header") {
+          lastActiveSection = "header";
+          setActiveSection("header");
+        }
         return;
       }
 
-      // Vérifier les autres sections
-      const sections = ["features", "about", "services", "portfolio", "contact"];
+      // Trouver la section active
+      let bestMatch = { section: "header", distance: Infinity };
       
       for (const section of sections) {
-        const element = document.getElementById(section);
+        const element = document.getElementById(section.id);
+        
         if (element) {
           const rect = element.getBoundingClientRect();
-          const offset = 100; // Offset pour déclencher avant d'arriver à la section
+          const distanceToTrigger = Math.abs(rect.top - triggerOffset);
           
-          if (rect.top <= offset && rect.bottom >= offset) {
-            setActiveSection(section);
-            return;
+          // La section est candidate si son bas est visible ou si elle n'est pas trop passée
+          if ((rect.bottom > 0 || rect.top > -200) && distanceToTrigger < bestMatch.distance) {
+            bestMatch = { section: section.name, distance: distanceToTrigger };
           }
         }
       }
+      
+      if (bestMatch.section !== lastActiveSection) {
+        lastActiveSection = bestMatch.section;
+        setActiveSection(bestMatch.section);
+      }
     };
 
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Appel initial pour définir la section active au chargement
+    // Utiliser un polling pour vérifier la position de scroll régulièrement
+    // C'est plus fiable que les événements scroll qui peuvent être interceptés
+    const scrollInterval = setInterval(() => {
+      updateActiveSection();
+    }, 100);
+
+    // Écouter aussi les événements scroll au cas où
+    const handleScrollEvent = () => {
+      updateActiveSection();
+    };
+
+    window.addEventListener("scroll", handleScrollEvent, { passive: true });
+    window.addEventListener("resize", updateActiveSection, { passive: true });
+
+    // Appel initial après un délai pour s'assurer que le DOM est prêt
+    setTimeout(() => {
+      updateActiveSection();
+    }, 500);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      clearInterval(scrollInterval);
+      window.removeEventListener("scroll", handleScrollEvent);
+      window.removeEventListener("resize", updateActiveSection);
     };
   }, [isHomePage]);
 
@@ -54,59 +139,59 @@ export const Navigation: React.FC<NavigationProps> = () => {
         <div className="navbar-header">
           <button
             type="button"
-            className="navbar-toggle collapsed"
-            data-toggle="collapse"
-            data-target="#bs-example-navbar-collapse-1"
+            className={`navbar-toggle ${isMenuOpen ? "" : "collapsed"}`}
+            onClick={toggleMenu}
+            aria-expanded={isMenuOpen}
+            aria-controls="bs-example-navbar-collapse-1"
           >
-            {" "}
-            <span className="sr-only">Toggle navigation</span>{" "}
-            <span className="icon-bar"></span>{" "}
-            <span className="icon-bar"></span>{" "}
-            <span className="icon-bar"></span>{" "}
+            <span className="sr-only">Toggle navigation</span>
+            <span className="icon-bar"></span>
+            <span className="icon-bar"></span>
+            <span className="icon-bar"></span>
           </button>
-          <Link className="navbar-brand" to="/">
+          <Link className="navbar-brand" to="/" onClick={closeMenu}>
             <img 
               src="/img/logo/Logo-Proxy-Market-Group.png" 
               alt="Proxy Market Group" 
               style={{ height: "50px", maxWidth: "250px", objectFit: "contain" }}
             />
-          </Link>{" "}
+          </Link>
         </div>
 
         <div
-          className="collapse navbar-collapse"
+          className={`navbar-collapse collapse ${isMenuOpen ? "in" : ""}`}
           id="bs-example-navbar-collapse-1"
         >
           <ul className="nav navbar-nav navbar-right">
             {isHomePage ? (
               <>
                 <li className={activeSection === "header" ? "active" : ""}>
-                  <a href="#header" className="page-scroll">
+                  <a href="#header" className="page-scroll" onClick={closeMenu}>
                     Accueil
                   </a>
                 </li>
                 <li className={activeSection === "features" ? "active" : ""}>
-                  <a href="#features" className="page-scroll nav-special-link">
+                  <a href="#features" className="page-scroll nav-special-link" onClick={closeMenu}>
                     Pourquoi Proxy Market
                   </a>
                 </li>
                 <li className={activeSection === "about" ? "active" : ""}>
-                  <a href="#about" className="page-scroll">
+                  <a href="#about" className="page-scroll" onClick={closeMenu}>
                     À propos
                   </a>
                 </li>
                 <li className={activeSection === "services" ? "active" : ""}>
-                  <a href="#services" className="page-scroll">
+                  <a href="#services" className="page-scroll" onClick={closeMenu}>
                     Nos Activités
                   </a>
                 </li>
                 <li className={activeSection === "portfolio" ? "active" : ""}>
-                  <a href="#portfolio" className="page-scroll">
+                  <a href="#portfolio" className="page-scroll" onClick={closeMenu}>
                     Notre réseau
                   </a>
                 </li>
                 <li className={activeSection === "contact" ? "active" : ""}>
-                  <a href="#contact" className="page-scroll">
+                  <a href="#contact" className="page-scroll" onClick={closeMenu}>
                     Contact
                   </a>
                 </li>
@@ -114,22 +199,22 @@ export const Navigation: React.FC<NavigationProps> = () => {
             ) : (
               <>
                 <li>
-                  <Link to="/">Accueil</Link>
+                  <Link to="/" onClick={closeMenu}>Accueil</Link>
                 </li>
                 <li>
-                  <Link to="/#features">Pourquoi Proxy Market</Link>
+                  <Link to="/#features" onClick={closeMenu}>Pourquoi Proxy Market</Link>
                 </li>
                 <li>
-                  <Link to="/about">À propos</Link>
+                  <Link to="/about" onClick={closeMenu}>À propos</Link>
                 </li>
                 <li>
-                  <Link to="/services">Nos Activités</Link>
+                  <Link to="/services" onClick={closeMenu}>Nos Activités</Link>
                 </li>
                 <li>
-                  <Link to="/portfolio">Notre réseau</Link>
+                  <Link to="/portfolio" onClick={closeMenu}>Notre réseau</Link>
                 </li>
                 <li>
-                  <Link to="/contact">Contact</Link>
+                  <Link to="/contact" onClick={closeMenu}>Contact</Link>
                 </li>
               </>
             )}
