@@ -3,9 +3,9 @@ import React from "react";
 const reseauImages = [
   { src: "/img/Reseau/Devlivery-Proxy.jpg", title: "Livraison Proxy" },
   { src: "/img/Reseau/Devlivery-Proxy2.jpg", title: "Service de livraison" },
-  { src: "/img/Reseau/Franchise1.jpeg", title: "Franchise Proxy Market" },
+  { src: `/img/Reseau/${encodeURIComponent("Franchise#.jpeg")}`, title: "Franchise Proxy Market" },
   { src: "/img/Reseau/Franchise2.jpeg", title: "Point de vente franchise" },
-  { src: "/img/Reseau/Kiosque.jpeg", title: "Kiosque de proximité" },
+  { src: "/img/Reseau/Franchiser.jpeg", title: "Kiosque de proximité" },
   { src: "/img/Reseau/Livreur1.jpeg", title: "Équipe de livraison" },
 ];
 

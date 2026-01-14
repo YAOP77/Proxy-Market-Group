@@ -4,6 +4,7 @@ import { Features } from "../components/features";
 import { About } from "../components/about";
 import { Services } from "../components/services";
 import { Gallery } from "../components/gallery";
+import { Franchise } from "../components/franchise";
 import { Contact } from "../components/contact";
 import type { LandingPageData } from "../types";
 
@@ -19,6 +20,7 @@ export const Home: React.FC<HomeProps> = ({ data }) => {
       <About data={data.About} />
       <Services data={data.Services} />
       <Gallery data={data.Gallery} />
+      <Franchise />
       <Contact data={data.Contact} />
     </>
   );

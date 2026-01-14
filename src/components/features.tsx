@@ -20,7 +20,7 @@ export const Features: React.FC<FeaturesProps> = ({ data }) => {
         <div className="row features-intro-section">
           <ScrollAnimation animationType="fadeInLeft" delay={0.2} className="col-md-6 col-sm-12 features-image-container">
             <img 
-              src={encodeURI("/img/fonts/Proxy Market.jpg")} 
+              src={encodeURI("/img/fonts/Proxy-Group.jpeg")} 
               alt="Proxy Market" 
               className="features-intro-image"
             />

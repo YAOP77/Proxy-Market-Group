@@ -65,6 +65,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
       { id: "about", name: "about" },
       { id: "services", name: "services" },
       { id: "portfolio", name: "portfolio" },
+      { id: "franchise", name: "franchise" },
       { id: "contact", name: "contact" }
     ];
 
@@ -190,6 +191,11 @@ export const Navigation: React.FC<NavigationProps> = () => {
                     Notre réseau
                   </a>
                 </li>
+                <li className={activeSection === "franchise" ? "active" : ""}>
+                  <a href="#franchise" className="page-scroll" onClick={closeMenu}>
+                    Franchisé
+                  </a>
+                </li>
                 <li className={activeSection === "contact" ? "active" : ""}>
                   <a href="#contact" className="page-scroll" onClick={closeMenu}>
                     Contact
@@ -212,6 +218,9 @@ export const Navigation: React.FC<NavigationProps> = () => {
                 </li>
                 <li>
                   <Link to="/portfolio" onClick={closeMenu}>Notre réseau</Link>
+                </li>
+                <li>
+                  <Link to="/#franchise" onClick={closeMenu}>Franchisé</Link>
                 </li>
                 <li>
                   <Link to="/contact" onClick={closeMenu}>Contact</Link>
